@@ -1,51 +1,29 @@
-# Calendar Reminder
+# Mac Reminders
 
-A simple Python script that plays a sound at exact clock times (every :00 and :30) to remind you to track your time in Google Calendar.
+Lightweight Python scripts that run as macOS LaunchAgents to help you build healthy habits.
 
-## What It Does
+## Scripts
 
-- Plays a reminder sound every 30 minutes at exact clock times (9:00, 9:30, 10:00, 10:30, etc.)
-- Runs automatically in the background when your MacBook boots
-- Helps you build consistent time-tracking habits by creating gentle, non-disruptive reminders
-- When you hear the sound, open Google Calendar and log what you've been doing
+### Calendar Reminder (`calendar_reminder.py`)
 
-## Current Settings
+Plays a sound at exact clock times (every :00 and :30) to remind you to track your time in Google Calendar.
 
 - **Sound:** Funk.aiff
-- **Interval:** 30 minutes (plays at :00 and :30 of each hour)
+- **Interval:** 30 minutes
+- **Auto-start:** Enabled (runs on MacBook boot)
+
+### Battery Reminder (`battery_reminder.py`)
+
+Monitors battery level and plays a sound at key thresholds to maintain healthy battery range (30–80%).
+
+- **35% (discharging):** Plays Basso.aiff — reminder to plug in
+- **80% (charging):** Plays Glass.aiff — reminder to unplug
+- **Polling:** Every 60 seconds
 - **Auto-start:** Enabled (runs on MacBook boot)
 
 ---
 
-## How to Change the Sound
-
-### Step 1: Preview Available Sounds
-
-Run these commands in Terminal to hear different sounds:
-
-**Recommended sounds:**
-
-```bash
-afplay /System/Library/Sounds/Funk.aiff
-```
-
-```bash
-afplay /System/Library/Sounds/Frog.aiff
-```
-
-```bash
-afplay /System/Library/Sounds/Purr.aiff
-```
-
-```bash
-afplay /System/Library/Sounds/Morse.aiff
-```
-
-```bash
-afplay /System/Library/Sounds/Basso.aiff
-```
-
-**All available system sounds:**
+## Available System Sounds
 
 ```bash
 afplay /System/Library/Sounds/Basso.aiff
@@ -64,78 +42,85 @@ afplay /System/Library/Sounds/Submarine.aiff
 afplay /System/Library/Sounds/Tink.aiff
 ```
 
-### Step 2: Edit the Script
+---
 
-1. Open `calendar_reminder.py` in a text editor
-2. Find this line near the top:
+## Customizing Calendar Reminder
+
+### Change the Sound
+
+1. Edit `calendar_reminder.py` and change:
    ```python
    SOUND_FILE = "/System/Library/Sounds/Funk.aiff"
    ```
-3. Change `Funk.aiff` to your preferred sound (e.g., `Morse.aiff`, `Purr.aiff`, etc.)
-4. Save the file
+2. Restart the service (see below)
 
-### Step 3: Restart the Service
+### Change the Interval
 
-Run these commands in Terminal:
-
-```bash
-launchctl unload ~/Library/LaunchAgents/com.calendar.reminder.plist
-launchctl load ~/Library/LaunchAgents/com.calendar.reminder.plist
-```
-
----
-
-## How to Change the Interval
-
-### Common Intervals
-
-**For 15-minute reminders (plays at :00, :15, :30, :45):**
-
-1. Open `calendar_reminder.py` in a text editor
-2. Find this line:
+1. Edit `calendar_reminder.py` and change:
    ```python
    INTERVAL_MINUTES = 30
    ```
-3. Change `30` to `15`
-4. Save the file
+   Common values: `15` (every 15 min), `30` (default), `60` (hourly)
+2. Restart the service (see below)
 
-**For 60-minute reminders (plays at :00 only):**
+---
 
-1. Change `INTERVAL_MINUTES = 30` to `INTERVAL_MINUTES = 60`
-2. Save the file
+## Customizing Battery Reminder
 
-**Restart the service after making changes:**
+### Change the Thresholds
 
-```bash
-launchctl unload ~/Library/LaunchAgents/com.calendar.reminder.plist
-launchctl load ~/Library/LaunchAgents/com.calendar.reminder.plist
+Edit `battery_reminder.py` and change:
+```python
+LOW_THRESHOLD = 35
+HIGH_THRESHOLD = 80
 ```
+
+### Change the Sounds
+
+Edit `battery_reminder.py` and change:
+```python
+SOUND_LOW = "/System/Library/Sounds/Basso.aiff"
+SOUND_HIGH = "/System/Library/Sounds/Glass.aiff"
+```
+
+Restart the service after making changes (see below).
 
 ---
 
 ## Useful Commands
 
-### Check if the script is running
+### Check if scripts are running
 
 ```bash
 ps aux | grep calendar_reminder.py | grep -v grep
+ps aux | grep battery_reminder.py | grep -v grep
 ```
 
-### View reminder history
+### View logs
 
 ```bash
-cat ~/calendar-trigger/reminder.log
+cat ~/mac-reminders/reminder.log
+cat ~/mac-reminders/battery.log
 ```
 
-### Stop the reminder service
+### Stop a service
 
 ```bash
 launchctl unload ~/Library/LaunchAgents/com.calendar.reminder.plist
+launchctl unload ~/Library/LaunchAgents/com.battery.reminder.plist
 ```
 
-### Start the reminder service
+### Start a service
 
 ```bash
+launchctl load ~/Library/LaunchAgents/com.calendar.reminder.plist
+launchctl load ~/Library/LaunchAgents/com.battery.reminder.plist
+```
+
+### Restart a service after changes
+
+```bash
+launchctl unload ~/Library/LaunchAgents/com.calendar.reminder.plist
 launchctl load ~/Library/LaunchAgents/com.calendar.reminder.plist
 ```
 
@@ -150,24 +135,28 @@ rm ~/Library/LaunchAgents/com.calendar.reminder.plist
 
 ## File Locations
 
-- **Active script:** `/Users/tonymac/calendar-trigger/calendar_reminder.py`
-- **LaunchAgent config:** `/Users/tonymac/Library/LaunchAgents/com.calendar.reminder.plist`
-- **Output log:** `/Users/tonymac/calendar-trigger/reminder.log`
-- **Error log:** `/Users/tonymac/calendar-trigger/reminder_error.log`
+| File | Path |
+|---|---|
+| Calendar script | `~/mac-reminders/calendar_reminder.py` |
+| Battery script | `~/mac-reminders/battery_reminder.py` |
+| Calendar LaunchAgent | `~/Library/LaunchAgents/com.calendar.reminder.plist` |
+| Battery LaunchAgent | `~/Library/LaunchAgents/com.battery.reminder.plist` |
+| Calendar log | `~/mac-reminders/reminder.log` |
+| Battery log | `~/mac-reminders/battery.log` |
 
 ---
 
 ## Troubleshooting
 
 **No sound playing?**
-- Check if the script is running: `ps aux | grep calendar_reminder.py | grep -v grep`
-- Check error log: `cat ~/calendar-trigger/reminder_error.log`
+- Check if the script is running (see commands above)
+- Check error logs: `cat ~/mac-reminders/reminder_error.log` or `cat ~/mac-reminders/battery_error.log`
 - Check system volume is not muted
 
-**Want to test immediately without waiting?**
-- Run the script manually: `python3 ~/calendar-trigger/calendar_reminder.py`
-- Watch the output to see when the next reminder is scheduled
+**Want to test immediately?**
+- Calendar: `python3 ~/mac-reminders/calendar_reminder.py`
+- Battery: `python3 ~/mac-reminders/battery_reminder.py`
 
 **Script not auto-starting on boot?**
-- Verify LaunchAgent is loaded: `launchctl list | grep calendar.reminder`
-- Re-load the LaunchAgent: `launchctl load ~/Library/LaunchAgents/com.calendar.reminder.plist`
+- Verify LaunchAgent is loaded: `launchctl list | grep reminder`
+- Re-load: `launchctl load ~/Library/LaunchAgents/com.calendar.reminder.plist`
