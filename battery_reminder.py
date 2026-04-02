@@ -15,7 +15,7 @@ LOW_THRESHOLD = 35
 HIGH_THRESHOLD = 80
 POLL_INTERVAL_SECONDS = 60
 
-SOUND_LOW = "/System/Library/Sounds/Basso.aiff"
+SOUND_LOW = "/System/Library/Sounds/Hero.aiff"
 SOUND_HIGH = "/System/Library/Sounds/Glass.aiff"
 
 
