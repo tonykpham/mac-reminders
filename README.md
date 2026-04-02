@@ -16,10 +16,45 @@ Plays a sound at exact clock times (every :00 and :30) to remind you to track yo
 
 Monitors battery level and plays a sound at key thresholds to maintain healthy battery range (30–80%).
 
-- **35% (discharging):** Plays Basso.aiff — reminder to plug in
+- **35% (discharging):** Plays Hero.aiff — reminder to plug in
 - **80% (charging):** Plays Glass.aiff — reminder to unplug
 - **Polling:** Every 60 seconds
 - **Auto-start:** Enabled (runs on MacBook boot)
+
+---
+
+## Setup (New Users)
+
+1. Clone the repo to your home directory:
+   ```bash
+   git clone https://github.com/hoihoihoiho/mac-reminders.git ~/mac-reminders
+   ```
+
+2. Update the plist files with your username. Replace `tonypham` with your macOS username in both files:
+   ```bash
+   cd ~/mac-reminders
+   sed -i '' "s/tonypham/$USER/g" com.calendar.reminder.plist
+   sed -i '' "s/tonypham/$USER/g" com.battery.reminder.plist
+   ```
+
+3. Copy the plist files to your LaunchAgents directory:
+   ```bash
+   cp com.calendar.reminder.plist ~/Library/LaunchAgents/
+   cp com.battery.reminder.plist ~/Library/LaunchAgents/
+   ```
+
+4. Load the services:
+   ```bash
+   launchctl load ~/Library/LaunchAgents/com.calendar.reminder.plist
+   launchctl load ~/Library/LaunchAgents/com.battery.reminder.plist
+   ```
+
+5. Verify they're running:
+   ```bash
+   launchctl list | grep reminder
+   ```
+
+Log files are created automatically by macOS when the services start.
 
 ---
 
