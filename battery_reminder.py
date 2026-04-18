@@ -18,16 +18,54 @@ POLL_INTERVAL_SECONDS = 60
 SOUND_LOW = "/System/Library/Sounds/Hero.aiff"
 SOUND_HIGH = "/System/Library/Sounds/Glass.aiff"
 
+# Only force volume when muted or below this level; otherwise respect user setting.
+# Protects against blasting headphones when the user has deliberately turned volume down.
+MIN_AUDIBLE_VOLUME = 15
+FORCED_VOLUME = 35
+
+
+def _get_volume_state():
+    """Return (volume:int, muted:bool) or (None, None) on failure."""
+    try:
+        vol = subprocess.run(
+            ["osascript", "-e", "output volume of (get volume settings)"],
+            capture_output=True, text=True, check=True
+        ).stdout.strip()
+        muted = subprocess.run(
+            ["osascript", "-e", "output muted of (get volume settings)"],
+            capture_output=True, text=True, check=True
+        ).stdout.strip()
+        return int(vol), muted == "true"
+    except (subprocess.CalledProcessError, ValueError):
+        return None, None
+
+
+def _set_volume(volume, muted):
+    """Restore volume and mute state."""
+    mute_clause = "with output muted" if muted else "without output muted"
+    subprocess.run(
+        ["osascript", "-e", f"set volume output volume {volume} {mute_clause}"],
+        check=False,
+    )
+
 
 def play_sound(sound_file):
-    """Play a reminder sound."""
+    """Play a reminder sound, temporarily overriding mute/low-volume if needed."""
+    original_volume, original_muted = _get_volume_state()
+    override = (
+        original_volume is not None
+        and (original_muted or original_volume < MIN_AUDIBLE_VOLUME)
+    )
+
     try:
-        subprocess.run([
-            "osascript", "-e",
-            f'do shell script "afplay {sound_file}"'
-        ], check=True)
+        if override:
+            _set_volume(FORCED_VOLUME, muted=False)
+        subprocess.run(["afplay", sound_file], check=True)
     except subprocess.CalledProcessError as e:
         print(f"Error playing sound: {e}")
+    finally:
+        if override:
+            _set_volume(original_volume, original_muted)
 
 
 def get_battery_info():
